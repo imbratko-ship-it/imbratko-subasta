@@ -32,7 +32,7 @@ const DataField = ({ label, value, unit = '' }: { label: string, value: string |
   <div>
     <p className="text-xs text-gray-500 uppercase tracking-wider">{label}</p>
     <p className={`font-bold ${value ? 'text-gray-900' : 'text-gray-400 italic'}`}>
-      {value ? `${value}${unit}` : 'No informa'}
+      {value ? `${value}${unit}` : '(NO SE INFORMA)'}
     </p>
   </div>
 );
@@ -54,16 +54,16 @@ export function VehiculoSpecs({ vehiculo }: { vehiculo: VehiculoData }) {
             <div className="col-span-2">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Marca y Modelo</p>
               <p className="font-bold text-gray-900">
-                {vehiculo.datos_registrales?.marca || 'No informa'} {vehiculo.datos_registrales?.modelo || ''}
+                {vehiculo.datos_registrales?.marca || '(NO SE INFORMA)'} {vehiculo.datos_registrales?.modelo || ''}
               </p>
             </div>
             <div className="col-span-2 sm:col-span-1">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Motor</p>
-              <p className="font-bold text-gray-900 text-sm break-all">{vehiculo.datos_registrales?.motor || 'No informa'}</p>
+              <p className="font-bold text-gray-900 text-sm break-all">{vehiculo.datos_registrales?.motor || '(NO SE INFORMA)'}</p>
             </div>
             <div className="col-span-2 sm:col-span-1">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Chasis</p>
-              <p className="font-bold text-gray-900 text-sm break-all">{vehiculo.datos_registrales?.chasis || 'No informa'}</p>
+              <p className="font-bold text-gray-900 text-sm break-all">{vehiculo.datos_registrales?.chasis || '(NO SE INFORMA)'}</p>
             </div>
           </div>
         </div>
@@ -81,10 +81,12 @@ export function VehiculoSpecs({ vehiculo }: { vehiculo: VehiculoData }) {
               <p className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1">
                 <Car size={14} /> Tipo de Vehículo
               </p>
-              <p className="font-bold text-gray-900">{vehiculo.ficha_tecnica?.tipo_vehiculo || 'No informa'}</p>
+              <p className="font-bold text-gray-900">{vehiculo.ficha_tecnica?.tipo_vehiculo || '(NO SE INFORMA)'}</p>
             </div>
             <DataField label="Kilometraje" value={vehiculo.estado_fisico?.kilometraje} unit=" km" />
             <DataField label="Color" value={vehiculo.estado_fisico?.color} />
+            <DataField label="Combustible" value={vehiculo.ficha_tecnica?.combustible} />
+            <DataField label="Transmisión" value={vehiculo.ficha_tecnica?.transmision} />
           </div>
         </div>
 
@@ -108,14 +110,14 @@ export function VehiculoSpecs({ vehiculo }: { vehiculo: VehiculoData }) {
                 <Key size={14} /> Llaves
               </p>
               <p className="font-bold text-red-900">
-                {vehiculo.estado_fisico?.tiene_llave === true ? 'Sí posee' : vehiculo.estado_fisico?.tiene_llave === false ? 'No posee' : 'No informa'}
+                {vehiculo.estado_fisico?.tiene_llave === true ? 'Sí posee' : vehiculo.estado_fisico?.tiene_llave === false ? 'No posee' : '(NO SE INFORMA)'}
               </p>
             </div>
           </div>
           <div className="relative z-10 bg-white/60 rounded-xl p-4 border border-red-100">
             <p className="text-xs text-red-700/70 uppercase tracking-wider mb-1">Observaciones / Daños</p>
             <p className="font-medium text-red-900 text-sm leading-relaxed">
-              {vehiculo.estado_fisico?.observaciones_danos || 'No informa'}
+              {vehiculo.estado_fisico?.observaciones_danos || '(NO SE INFORMA)'}
             </p>
           </div>
         </div>
@@ -132,7 +134,7 @@ export function VehiculoSpecs({ vehiculo }: { vehiculo: VehiculoData }) {
           <div className="space-y-4 relative z-10">
             <DataField label="Radicación" value={vehiculo.estado_legal?.radicacion} />
             
-            {vehiculo.estado_legal?.deudas_informadas && vehiculo.estado_legal.deudas_informadas.toLowerCase() !== 'sin deudas' && vehiculo.estado_legal.deudas_informadas.toLowerCase() !== 'nada que informar' ? (
+            {vehiculo.estado_legal?.deudas_informadas ? (
               <div className="bg-white/60 rounded-xl p-4 border border-orange-100 flex gap-3">
                 <AlertTriangle className="text-orange-500 shrink-0" size={20} />
                 <div>
@@ -149,7 +151,6 @@ export function VehiculoSpecs({ vehiculo }: { vehiculo: VehiculoData }) {
             )}
           </div>
         </div>
-
       </div>
     </div>
   );

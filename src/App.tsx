@@ -29,6 +29,7 @@ import { formatDistanceToNow, isAfter, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 import { VehiculoSpecs, VehiculoData } from './components/VehiculoSpecs';
+import { InmuebleSpecs } from './components/InmuebleSpecs';
 
 // --- Helper Components ---
 
@@ -86,6 +87,7 @@ function FinancialBox({ subasta }: { subasta: Subasta }) {
 
 function TabbedDescription({ data }: { data: any }) {
   const tabs = [
+    { id: 'detalles', label: 'Descripción', hidden: data.detalles.length === 0 && data.detallesImportantes.length === 0 },
     { id: 'judicial', label: 'Info. Judicial', hidden: data.judicial.length === 0 },
     { id: 'financiero', label: 'Gastos', hidden: data.financiero.length === 0 },
     { id: 'preguntas', label: 'Preguntas', hidden: data.preguntas.length === 0 },
@@ -127,6 +129,12 @@ function TabbedDescription({ data }: { data: any }) {
       </div>
 
       <div className="min-h-[200px] bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+        {activeTab === 'detalles' && (
+          <div className="prose prose-emerald max-w-none">
+            {data.detallesImportantes.map((line: string, i: number) => formatLine(line, i))}
+            {data.detalles.map((line: string, i: number) => formatLine(line, i))}
+          </div>
+        )}
         {activeTab === 'judicial' && (
           <div className="prose prose-emerald max-w-none">
             <div className="space-y-1">
@@ -445,9 +453,14 @@ function DetailView({ subasta, onBack }: { subasta: Subasta; onBack: () => void 
                 </h1>
 
                 <div className="space-y-6">
-                  {subasta.vehiculo && (
+                  {subasta.bien_subastado.vehiculo && (
                     <div className="border-t border-gray-100 pt-6">
-                      <VehiculoSpecs vehiculo={subasta.vehiculo} />
+                      <VehiculoSpecs vehiculo={subasta.bien_subastado.vehiculo} />
+                    </div>
+                  )}
+                  {subasta.bien_subastado.inmueble && (
+                    <div className="border-t border-gray-100 pt-6">
+                      <InmuebleSpecs inmueble={subasta.bien_subastado.inmueble} />
                     </div>
                   )}
                   <div className="border-t border-gray-100 pt-6">
@@ -549,42 +562,7 @@ export default function App() {
       .then(res => res.json())
       .then(result => {
         if (result.success) {
-          // Inject mock vehiculo data for demonstration purposes based on the user's prompt
-          const enrichedData = result.data.map((s: Subasta) => {
-            if (s.bien_subastado.tipo.toUpperCase() === 'VEHICULO' || s.bien_subastado.titulo.toUpperCase().includes('KANGOO')) {
-              return {
-                ...s,
-                vehiculo: {
-                  datos_registrales: {
-                    dominio: "AA848SH",
-                    marca: "RENAULT",
-                    modelo: "KANGOO PH3 CONFORT 1.6",
-                    anio: 2016,
-                    motor: "K4MJ730Q185571",
-                    chasis: "8A1FC1315HL586905"
-                  },
-                  estado_fisico: {
-                    kilometraje: 65953,
-                    color: "Plata",
-                    tiene_llave: false,
-                    condicion_general: "Regular",
-                    observaciones_danos: "El vehículo NO TIENE BATERIA. TIENE EL PARABRISAS DELANTERO RAJADO."
-                  },
-                  ficha_tecnica: {
-                    combustible: "Nafta",
-                    transmision: "Manual",
-                    tipo_vehiculo: "Furgón"
-                  },
-                  estado_legal: {
-                    deudas_informadas: "Patente $150.000, Multas $25.000",
-                    radicacion: "Paraná, Entre Ríos"
-                  }
-                }
-              };
-            }
-            return s;
-          });
-          setData(enrichedData);
+          setData(result.data);
         } else {
           setError(result.error);
         }
